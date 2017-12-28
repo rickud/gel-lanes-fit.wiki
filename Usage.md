@@ -18,6 +18,6 @@ When using _Manual_ mode, the rectangular ROIs can be drawn in any size at any l
 
 ### Other parameters
 ## Custom Peaks
-When a peak is missed, reducing the peak tolerance value can help including more peaks in the fit. If this includes noise peaks, custom peaks can be forced using the _**Edit Custom Peaks**_ feature. When the feature is active, clicking on a plot will either add a new custom peak, or remove an existing one.When a new custom peak is added, the width of the peak is entered by the user, the height of the peak is the value of the profile at that coordinate.
+When a peak is missed, reducing the peak tolerance value can help including more peaks in the fit. If this includes noise peaks, custom peaks can be forced using the _**Edit Custom Peaks**_ feature. When the feature is active, clicking on a plot will either add a new custom peak, or remove an existing one. When a new custom peak is added, the width of the peak is entered by the user, the height of the peak is the value of the profile at that coordinate. The added peak is marked with a green dot.
 
 ## Interpreting the results

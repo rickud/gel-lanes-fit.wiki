@@ -1,6 +1,6 @@
 # Intalling Gel Lanes Fit
-1. Install ImageJ from https://fiji.sc/
-2. Acquire the Gel Lanes fit file from https://github.com/rickud/gel-lanes-fit/releases
+1. Install ImageJ or Fiji from https://fiji.sc/
+2. Download the GelLanesFit jar file(s) from https://github.com/rickud/gel-lanes-fit/releases
 3. Save the new file in a location where it can be easily reached/recognized
 4. Open the ImageJ application; a new window should appear
 5. Click on the "Plugins" tab

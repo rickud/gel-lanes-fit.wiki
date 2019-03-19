@@ -23,11 +23,10 @@ Depending on the type of gel, select "Banded" or "Continuum" in the upper right-
 
 ### Other parameters
 
-Peak Tolerance
-To manipulate how much signal (or noise) is filtered or picked up by the plugin, increase/decrease the "Peak Tolerance" option. The greater the number in this parameter, the less the signal that will be detected. 
+* **Peak Tolerance** - Filter small peaks that are below the tolerance value (intended as a percentage of the _dynamic range_), increase/decrease the "Peak Tolerance" option. The greater the number in this parameter, the less the signal that will be detected. 
 
-## Custom Peaks
-When a peak is missed, reducing the peak tolerance value can help including more peaks in the fit. If this includes noise peaks, custom peaks can be forced using the _**Edit Custom Peaks**_ feature. When the feature is active, clicking on a plot will either add a new custom peak or remove an existing one. When a new custom peak is added, the width of the peak is entered by the user, the height of the peak is the value of the profile at that coordinate. The added peak is marked with a green dot.
+### Features
+* **Custom Peaks** - When a peak is missed, reducing the peak tolerance value can help including more peaks in the fit. If this includes noise peaks, custom peaks can be forced using the _**Edit Custom Peaks**_ feature. When the feature is active, clicking on a plot will either add a new custom peak or remove an existing one. When a new custom peak is added, the width of the peak is entered by the user, the height of the peak is the value of the profile at that coordinate. The added peak is marked with a green dot.
 
 ## Interpreting the results
 Banded Fit 

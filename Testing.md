@@ -35,7 +35,10 @@ Run **Build + Fiji** with the sample image `src/main/resources/sample-images/tag
 
 - [ ] **Automatic lanes:** changing **Number of Lanes** and each slider moves the rectangles on the image and updates the plots.
 - [ ] **Manual lanes:** switch to **Manual Rectangle Selection**. Draw a lane, move it, resize it; the plots follow. Click inside a lane and confirm: it's deleted and the lanes are renumbered from left to right.
-- [ ] **Switching modes:** switching back to Automatic and then to Manual again restores the manual lanes.
+- [ ] **Switching modes:** switching back to Automatic and then to Manual again restores the manual lanes. Clicking the mode that's already selected changes nothing: the profiles, plots and fit stay.
+- [ ] **Lanes stay on the image:** dragging **Width**, **Space** or **Horizontal Offset** to the right stops when the last lane reaches the image's right edge, and **Height** or **Vertical Offset** at its bottom edge; the slider and its value stop there too. Raising **Number of Lanes** beyond what fits shrinks Width and Space so every lane stays on the image.
+- [ ] **Cancelling the reset warning:** after a fit, move a slider and press **Cancel**: the slider goes back to where it was, matching the lanes.
+- [ ] **Lanes outside the image:** drag **Space** up until some lanes leave the image and click **Fit**. A warning names them; **Fit the Others** fits the lanes on the image and the LOG opens without errors. With the ladder lane off the image, the warning says there's nothing to fit.
 - [ ] **Lane under the mouse:** moving the mouse over a lane highlights its plot and draws a line at the same position.
 
 ### Ladder and fit
@@ -43,13 +46,15 @@ Run **Build + Fiji** with the sample image `src/main/resources/sample-images/tag
 - [ ] **Ladder:** pick the ladder lane (its plot turns light blue), a ladder type, and a range in the Ladder Range dialog, also with the bands picked in reverse order.
 - [ ] **Banded fit:** click **Fit**. The ladder bands are labelled in every plot, the curves appear, and the Results Display, LOG and data folder files are created.
 - [ ] **Band count mismatch:** narrow the ladder range so it doesn't match and fit again. A warning shows both counts and nothing else is fitted.
-- [ ] **Continuum fit:** choose **Continuum**, then each distribution in turn (the AciI-Lambda ones, Ladder, and Uniform with its range dialog), and fit. The results table has Frequency, BP and MW columns, and the LOG shows Average Fragment Size and a tab per lane.
-- [ ] **Fit type controls:** with **Banded**, Area Drift and SD Drift (labels and fields) and the distribution list are greyed out; **Continuum** enables them, the distribution list only once a ladder lane is chosen. Restarting the plugin keeps this right for the saved fit type.
-- [ ] **Uniform dialog:** typing Lower, Upper and Every updates the number of fragment lengths under the fields, with a note above 100.
+- [ ] **Continuum fit:** choose **Continuum**, then each distribution in turn (the AciI-Lambda ones, Ladder, Uniform and Log Spaced), and fit. The results table has Frequency, BP and MW columns, and the LOG shows Average Fragment Size and a tab per lane.
+- [ ] **Fit type controls:** with **Banded**, Smoothness and SD Drift (labels and fields) and the distribution list are greyed out; **Continuum** enables them, the distribution list only once a ladder lane is chosen. Restarting the plugin keeps this right for the saved fit type.
+- [ ] **Uniform dialog:** **Set by** switches between **Number of peaks** and **Spacing**, enabling only the chosen field. The note under the fields shows the peaks per lane (with Spacing, as a range once a fit has run), with a note above 100. The fit covers each lane from bottom to top.
+- [ ] **Log Spaced distribution:** choose **Continuum** and **Log Spaced**. The dialog asks for the number of fragments (150) and shows the time per lane as you type. The fit covers each lane from bottom to top, follows the smear closely, and the fitted areas change smoothly from peak to peak.
+- [ ] **Smoothness:** with Log Spaced, fit at Smoothness 0, 10 and 100. At 0 the fitted areas (the red peaks) zig-zag from one fragment to the next; at 10 and above they change smoothly. The LOG lists the Smoothness used, and the value comes back after a restart.
 - [ ] **Slow fit warning:** a Continuum fit with a Uniform distribution of a few hundred lengths asks before fitting, mentioning the Stop button; **Cancel** stops after the ladder lane, **Fit Anyway** fits.
 - [ ] **Stop:** during a slow fit, the window stays responsive, the status bar shows the lanes fitted and the estimated time left, and **Fit** reads **Stop**; the settings, lane edits and Edit Custom Peaks are disabled. Clicking **Stop** ends the fit within a few seconds with a message; the ladder lane's fit is kept and the controls are as before. Fitting again then works normally.
 - [ ] **Closing during a fit:** closing the plugin window while a fit runs stops it.
-- [ ] **Fit warning:** with a fit shown, changing the lanes or fitting again shows the warning; **Don't show this again** stops it.
+- [ ] **Fit warning:** with **Warn Before Replacing a Fit** ticked and a fit shown, changing the lanes (sliders, Number of Lanes, a manual lane, or switching between automatic and manual) or fitting again shows the warning. Ticking **Don't show this again** in it unticks **Warn Before Replacing a Fit** and stops the warning; ticking the checkbox again brings it back, also after a restart.
 
 ### Custom peaks and display
 
@@ -58,7 +63,7 @@ Run **Build + Fiji** with the sample image `src/main/resources/sample-images/tag
 - [ ] **Show Bands:** marks the bands on the image (magenta fitted, blue guesses, green custom) and keeps its state.
 - [ ] **Plots:** zoom with a dragged box; toggling edit mode, fitting and editing peaks keep the zoom. Dragging up and to the left resets the view, with the ladder labels clear of the curves.
 - [ ] **Open Data Folder:** opens the image's data folder.
-- [ ] **Hover tips:** resting the mouse on each control, parameter label and parameter field shows a tip; disabled ones (Area Drift and SD Drift in Banded mode) too. During a fit, the Stop button's tip describes Stop, and Fit's comes back afterwards; Open Data Folder's tip shows the folder's path.
+- [ ] **Hover tips:** resting the mouse on each control, parameter label and parameter field shows a tip; disabled ones (Smoothness and SD Drift in Banded mode) too. During a fit, the Stop button's tip describes Stop, and Fit's comes back afterwards; Open Data Folder's tip shows the folder's path.
 
 ### Saved state
 

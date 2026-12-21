@@ -13,11 +13,11 @@ The tests are in `src/test/java` and use JUnit 4. They run without opening any w
 |---|---|
 | `LadderTest` | band names and molecular weights of the built-in ladders, ranges, serialization |
 | `BandDetectionTest` | band detection and starting widths on synthetic profiles, and the Peak Tolerance |
-| `BandedFitTest` | Banded fits of synthetic lanes, custom peaks, the results table |
+| `BandedFitTest` | Banded fits of synthetic lanes, custom peaks, the results table, the warning when Max Polynomial Derivative holds a background back |
 | `ContinuumFitTest` | the bundled distributions, a Continuum fit against a ladder, reproducible results, the average fragment size |
 | `SavedStateTest` | `saved-state.bak` files from current and older versions still load |
 | `SampleImageFitTest` | lane profiles and a Banded fit of four lanes of the sample image `Long_5s.tif` |
-| `BandFitTest` | the band fitter on its own: the lower envelope, bands on a sloped or curved background, a background that never bends upward, bands near the lane ends |
+| `BandFitTest` | the band fitter on its own: the lower envelope, bands on a sloped or curved background, a background that never bends upward at any degree, the slope limit at every point of the lane, a flat background at a limit of 0, a drop at one end of a lane, the two starting backgrounds (the better fit is kept, and both stop when asked), bands near the lane ends |
 | `ContinuumFitSolverTest` | the smear fitter on its own: non-negative areas, the noise level, smooth smears recovered within the noise, Smoothness |
 | `GaussianArrayTest` | the fitted curve (peaks on a polynomial background) and its derivatives, also with no background |
 | `FragmentDistributionTest` | reading distribution files, the Uniform and Log Spaced lengths, the fit-time estimate |
@@ -52,7 +52,8 @@ Run **Build + Fiji** with the sample image `src/main/resources/sample-images/tag
 
 - [ ] **Ladder:** pick the ladder lane (its plot turns light blue), a ladder type, and a range in the Ladder Range dialog, also with the bands picked in reverse order.
 - [ ] **Banded fit:** click **Fit**. The ladder bands are labelled in every plot, the curves appear, and the Results Display, LOG and data folder files are created.
-- [ ] **Band background:** in each Banded lane's plot, the background stays under the profile and is straight or bends downward, never upward, also at Polynomial Degree 5 and 8. The LOG's BACKGROUND table lists each lane's starting and fitted background with its equation.
+- [ ] **Band background:** in each Banded lane's plot, the background stays under the profile and is straight or bends downward, never upward, also at Polynomial Degree 5 and 8. The LOG's BACKGROUND table lists each lane's starting and fitted background with its steepest slope and its equation. With **Max Polynomial Derivative** at 0 the background is flat; at a small value such as 0.5, no lane's steepest slope exceeds it; the field accepts values up to 100.
+- [ ] **Slope limit warning:** on a lane with a sloped background, set **Max Polynomial Derivative** well under its slope (the BACKGROUND table's Steepest column, from a fit at 100) and fit. The Console shows a warning for that lane, and the LOG a **Background held back** note, *background held at the slope limit* next to its RMS, and **(limit)** after its Steepest slope. Raise the limit, fit again: they're gone. At **0**, a flat background, there's no warning.
 - [ ] **Band count mismatch:** narrow the ladder range so it doesn't match and fit again. A warning shows both counts and nothing else is fitted.
 - [ ] **Continuum fit:** choose **Continuum**, then each distribution in turn (the AciI-Lambda ones, Ladder, Uniform and Log Spaced), and fit. The results table has Frequency, BP and MW columns, and the LOG shows Average Fragment Size and a tab per lane.
 - [ ] **Fit type controls:** with **Banded**, Smoothness and SD Drift (labels and fields) and the distribution list are greyed out; **Continuum** enables them, the distribution list only once a ladder lane is chosen. Restarting the plugin keeps this right for the saved fit type.

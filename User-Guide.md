@@ -16,6 +16,7 @@ Gel Lanes Fit is a Fiji (ImageJ) plugin for quantitative analysis of gel electro
   - [5. Refine with custom peaks](#5-refine-with-custom-peaks)
 - [The two fit types](#the-two-fit-types)
 - [Fit parameters](#fit-parameters)
+  - [Choosing Max Polynomial Derivative](#choosing-max-polynomial-derivative)
 - [Reading the plots](#reading-the-plots)
 - [Reading the results](#reading-the-results)
 - [Where your results are saved](#where-your-results-are-saved)
@@ -141,8 +142,8 @@ Both fit types model each lane's profile as a **background** plus a sum of **Gau
 For gels with **distinct bands**.
 
 - **Starting guess:** the plugin finds the bands in each profile. A band is a local maximum that stands out from the dips on either side by more than the **Peak Tolerance**, and by more than 5 times the profile's noise. Each band gets one Gaussian, with a starting width taken from where the band falls to half its height. Custom peaks are added or replace nearby bands.
-- **Background:** a polynomial (see **Polynomial Degree**) that must stay below the profile's **lower envelope**: the profile's lowest values within about ten band widths, which removes the bands and follows everything broader, such as a sloped or uneven background, haze, or a smear under the bands. It may also never bend upward: it's a straight line or a cap shape (its second derivative is zero or negative everywhere), so that a high degree can't add wiggles. The background starts as a fit to that envelope. A smear under the bands therefore counts as background, as far as these limits allow, and the band areas measure the bands alone. A background that rises steeply at one end only, such as haze near the wells, bends upward and can't be followed: bands in it take some of that haze, so start the lane below it if those bands matter.
-- **Fitting:** each band's position, height and width are adjusted, along with the background. A band may move at most half way to its nearest neighbour, so bands keep their order. Its height stays between 0 and twice the profile's height above the envelope, and its width between 0.4 and 2 times its starting width.
+- **Background:** a polynomial (see **Polynomial Degree**) that must stay below the profile's **lower envelope**: the profile's lowest values within about ten band widths, which removes the bands and follows everything broader, such as a sloped or uneven background, haze, or a smear under the bands. It may also never bend upward: it's a straight line or a cap shape (its second derivative is zero or negative everywhere), so that a high degree can't add wiggles. Its slope may nowhere exceed **Max Polynomial Derivative**. The background starts as a fit to that envelope. A smear under the bands therefore counts as background, as far as these limits allow, and the band areas measure the bands alone. A background that rises steeply at one end only, such as haze near the wells, bends upward and can't be followed: bands in it take some of that haze, so start the lane below it if those bands matter.
+- **Fitting:** each band's position, height and width are adjusted, along with the background. The fit runs twice at the same time, with the background starting under the envelope everywhere and as fitted to it, and keeps the better result: where the profile drops steeply at one end of the lane, a start pushed under that drop can otherwise end far under the troughs. A band may move at most half way to its nearest neighbour, so bands keep their order. Its height stays between 0 and twice the profile's height above the envelope, and its width between 0.4 and 2 times its starting width.
 - **Results:** position, height, width and area of every band. Banded fits don't convert positions to sizes; compare the band positions with the ladder labels in the plots.
 
 ### Continuum
@@ -166,12 +167,32 @@ The parameters are in the main window. They're saved with each image, and the la
 | Parameter | Range (default) | Used in | What it does |
 |---|---|---|---|
 | **Polynomial Degree** | −1 to 15 (2) | Banded, and the ladder lane in both | Shape of the background under each lane. **−1**: no background. **0**: a constant offset. **1**: a straight slope. **2**: a gentle curve. The background is kept below the profile's lower envelope, so it can't rise into the bands. Raise the degree when the background is uneven, for example a smear with a hump under the bands: on the sample image, a lane with bands on a smear fits with an RMS of 0.039 at degree **2** and 0.016 at degree **6**. Very high degrees can bend away at the lane's ends. Continuum lanes use a flat background instead. |
-| **Max Polynomial Derivative** (grayvalue/px) | 0 to 10 (10) | Banded, and the ladder lane in both | Limit on how steep the background may be, as its average slope across the lane, in gray values per pixel: the fitted background never exceeds it. Lower it when the background should be nearly flat; **0** keeps the background level from one end of the lane to the other. |
+| **Max Polynomial Derivative** (grayvalue/px) | 0 to 100 (10) | Banded, and the ladder lane in both | Limit on how steep the background may be **anywhere** in the lane, in gray values per pixel: the fitted background's slope never exceeds it, at any point. **0** gives a flat background. Too low a limit holds the background to a straight line under the troughs; the LOG and the Console then warn about it. The right value depends on the image's bit depth: see [Choosing Max Polynomial Derivative](#choosing-max-polynomial-derivative). |
 | **Peak Tolerance** (fraction) | 0.01 to 1 (0.1) | Banded, and the ladder lane in both | How much a band must stand out to be detected, as a fraction of the lane's intensity range: a band's peak must rise above the dips on both sides by more than this fraction. **0.05** means 5 % of the range. Lower it to catch faint bands; raise it if noise is detected as bands. A band must also stand out by more than 5 times the lane's noise (estimated from the profile), so in a faint lane, where the range is mostly noise, noise peaks aren't taken for bands. |
 | **Smoothness** | 0 to 1000 (10) | Continuum | How strongly neighbouring fragments' areas are kept alike. The fit pays a penalty for every change in the areas from one fragment to the next, relative to the distribution's proportions, so a sharp change only survives where the profile has one. **0** lets each area follow the data alone, which tends to zig-zag; **10** gives a smooth distribution that still follows the smear's features; higher values smooth more. The fit to the profile hardly changes between these values; the shape of the fitted distribution does. |
 | **SD Drift** | 1 to 5 (1) | Continuum | How much the fit may widen or narrow all of a lane's fragment peaks together, from the widths of the ladder bands: between *ladder ÷ SD Drift* and *ladder × SD Drift*. **1** keeps the ladder's widths. It matters when the distribution has few lengths, far apart: wider peaks then fill the gaps between them (on the sample image, 40 Log Spaced fragments fit with an RMS of 0.24 to 0.35 at **1**, and 0.01 to 0.03 at **3**). With many lengths, such as Log Spaced at 150, it makes no difference. |
 
 The **LOG** window lists the parameters used for each fit, next to the results.
+
+### Choosing Max Polynomial Derivative
+
+**What it limits.** The background's slope at every point of the lane, up or down, in gray values per pixel. The background never bends upward, so it's steepest at one of the lane's ends; the limit applies there as everywhere else. **0** gives a flat background.
+
+**Why the right value depends on the image.** The limit is in gray values, so the same number means a much gentler slope on a 16-bit image than on an 8-bit one. A background that falls by a tenth of the image's range over a 500 px lane has a slope of about 0.05 gray values per px on an 8-bit image (range 0 to 255), but about 13 on a 16-bit image (0 to 65,535). The default of 10 suits most 8-bit images and gently sloped 16-bit ones; 16-bit images with a steep background, or a lane whose profile drops steeply at one end, may need 20 to 100.
+
+**Estimating it.** Look at the troughs between the bands in a lane's plot: the background should run along them. Divide the height it has to fall (or rise) by the distance over which it does so. A curved background falls faster near the lane's end than on average: twice as fast for a cap that's level at the top of the lane, more if it's level for part of it. For example, a background that's level for the first half of a 500 px lane and then curves down by 2,000 gray values to the bottom end has an average slope of 4 over the lane, but needs 16 at the bottom end.
+
+**When it's too low.** The limit holds the background back: it can't fall or rise as fast as the troughs do, so it ends up as a straighter line, under the troughs, often pinned under the lowest part of the profile at one end. The bands then take up the difference, and their heights and areas come out too large. When this happens:
+
+- the **Console** shows, for each lane: *Lane 4: the background's slope reaches Max Polynomial Derivative (1.0 gray values per px), which holds it back. If the background runs under the troughs, raise Max Polynomial Derivative.*
+- the **LOG** shows a **Background held back** note under the RESULTS table, listing the lanes, and *background held at the slope limit* next to each lane's RMS;
+- the **LOG**'s BACKGROUND table marks those lanes' **Steepest** slope with **(limit)**.
+
+Raise the limit and fit again. A limit that's held back isn't always wrong: if you want a flat or nearly flat background whatever the profile, for example to compare lanes on the same terms, a low limit does that, and the warning tells you where it made a difference.
+
+**When it's too high.** This is rarely a problem: whatever the limit, the background stays under the profile's lower envelope and never bends upward, so it can't rise into the bands. A high limit lets it follow a steep drop at a lane's end, as it should.
+
+**In version 1.1.0 and earlier,** the limit applied to the background's **average** slope only, from one end of the lane to the other. A small limit then kept the two ends level but still let the background rise between them, into a cap, and a background could be far steeper in places than the limit. Saved analyses keep their value, which now limits the slope everywhere and may be too low: if the background no longer follows the troughs, raise it.
 
 ## Reading the plots
 
@@ -212,9 +233,9 @@ After a fit, three places show the results:
   For Continuum fits, the file ends with each lane's mean fragment size and standard deviation, in base pairs, under the heading **Mean (bp)** and **Standard Deviation (bp)**.
 - **LOG**, also saved as `<image>_log.html`:
   - the fit type and parameters;
-  - each lane's **RMS**, the typical difference between the fit and the profile as a fraction of the lane's intensity range (lower is better);
+  - each lane's **RMS**, the typical difference between the fit and the profile as a fraction of the lane's intensity range (lower is better). *Background held at the slope limit* next to it means Max Polynomial Derivative held that lane's background back, and a **Background held back** note under the table lists those lanes: see [Choosing Max Polynomial Derivative](#choosing-max-polynomial-derivative);
   - for Continuum fits, each lane's **Average Fragment Size ± standard deviation** in base pairs. It's weighted by each fragment's fitted area times its length. The value in parentheses is the average over the distribution itself, for comparison.
-  - **BACKGROUND:** for each lane, the starting and the fitted background, as its values at the lane's top, middle and bottom, its average slope (gray values per pixel) and its equation, for example *b*(*x*) = 19.88 + 0.02109 *x* − 2.460×10⁻⁶ *x*², with *x* in pixels from the top of the image. Comparing the two shows how far the fit moved the background from its start, the profile's lower envelope. Continuum lanes show their flat background, which isn't fitted.
+  - **BACKGROUND:** for each lane, the starting and the fitted background, as its values at the lane's top, middle and bottom, its average slope and its steepest slope anywhere in the lane (both in gray values per pixel; **Max Polynomial Derivative** limits the steepest, which is marked **(limit)** where the limit holds it back) and its equation, for example *b*(*x*) = 19.88 + 0.02109 *x* − 2.460×10⁻⁶ *x*², with *x* in pixels from the top of the image. Comparing the two shows how far the fit moved the background from its start, the profile's lower envelope. Continuum lanes show their flat background, which isn't fitted.
   - the data folder's path at the end.
 
   For Continuum fits, the LOG window also has one tab per lane with the fitted size distribution.
@@ -389,6 +410,14 @@ The fitted curve has regular ripples where the smear is smooth: the fragment pea
 ### The fitted size distribution zig-zags
 
 Neighbouring fragments alternate between large and small areas. Raise **Smoothness** (10 is the default; try 100). The fit to the profile stays about the same.
+
+### The background runs under the troughs, or drops at one end
+
+In a Banded fit, the background's slope may nowhere exceed **Max Polynomial Derivative**. If the background has to fall steeply somewhere to follow the troughs, for example where the profile drops at a lane's end, a low limit holds it to a straighter line under the troughs, and the bands near there come out too large.
+
+- If the limit is holding the background back, the Console and the LOG say so: the LOG's **Background held back** note lists the lanes, and their **Steepest** slope in the BACKGROUND table is marked **(limit)**. Raise Max Polynomial Derivative and fit again; [Choosing Max Polynomial Derivative](#choosing-max-polynomial-derivative) explains how to pick a value.
+- In version 1.1.0 and earlier, the limit applied to the background's **average** slope only, from one end of the lane to the other. A small limit then kept the two ends level but let the background rise between them, so a drop at one end pulled the other end down too. Saved analyses keep their value, which may now be too low.
+- A steep drop in the last few pixels of a lane, where it runs off the gel or past the last band, pins the background low at that end. Ending the lane before the drop gives the background less to follow.
 
 ### The last fit isn't repeated at startup
 
